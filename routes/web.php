@@ -1,8 +1,11 @@
 <?php
 
+use App\Http\Controllers\Admin\BeasiswaController as AdminBeasiswaController;
+use App\Http\Controllers\Admin\DashboardController as AdminDashboardController;
 use App\Http\Controllers\ApplicationController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\ProfileController;
+use App\Http\Middleware\RoleMiddleware;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', [HomeController::class, 'index'])->name('home');
@@ -11,6 +14,7 @@ Route::get('/statusPengajuan', [ApplicationController::class, 'index'])
     ->middleware(['auth', 'verified'])
     ->name('dashboard');
 
+// Route untuk user yang sudah login
 Route::middleware('auth')->group(function () {
     Route::get('/beasiswa/{beasiswa}/ajukan', [ApplicationController::class, 'create'])
         ->name('applications.create');
@@ -22,5 +26,16 @@ Route::middleware('auth')->group(function () {
     Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
     Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
 });
+
+// Route khusus admin
+Route::middleware(['auth', RoleMiddleware::class.':admin'])
+    ->prefix('admin')
+    ->name('admin.')
+    ->group(function () {
+        Route::get('/', [AdminDashboardController::class, 'index'])->name('dashboard');
+        Route::patch('/pengajuan/{pengajuan}', [AdminDashboardController::class, 'update'])->name('pengajuan.update');
+        Route::get('/beasiswa/tambah', [AdminBeasiswaController::class, 'create'])->name('beasiswa.create');
+        Route::post('/beasiswa', [AdminBeasiswaController::class, 'store'])->name('beasiswa.store');
+    });
 
 require __DIR__.'/auth.php';
