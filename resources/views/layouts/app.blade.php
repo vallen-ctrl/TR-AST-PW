@@ -7,7 +7,7 @@
 
         @php
             $pageTitle = match (true) {
-                request()->routeIs('dashboard') => 'Dashboard',
+                request()->routeIs('dashboard') => 'Status Pengajuan',
                 request()->routeIs('profile.*') => 'Profil',
                 default => 'Edu.com',
             };

@@ -23,31 +23,11 @@
         <!-- Scripts -->
         @vite(['resources/css/app.css', 'resources/js/app.js'])
     </head>
-    <body class="neo-dots min-h-screen font-hand text-black antialiased">
-        <div class="mx-auto flex min-h-screen w-full max-w-6xl flex-col px-4 py-6 sm:px-6 sm:py-10">
-            {{-- Header --}}
-            <header class="flex items-center justify-between gap-4">
-                <a href="/" class="group inline-flex items-center gap-3 focus:outline-none focus-visible:ring-4 focus-visible:ring-black/30">
-                    <x-application-logo class="h-12 w-12 transition group-hover:-rotate-6" />
-                    <span class="font-display text-2xl font-extrabold tracking-tight sm:text-3xl">Edu<span class="text-[#8A2BE2]">.</span>com</span>
-                </a>
+    <body class="neo-dots flex min-h-screen w-full flex-col font-hand text-black antialiased">
+        {{-- Header --}}
+        <x-site-header />
 
-                <div class="flex items-center gap-2 sm:gap-3">
-                    @if (Route::has('login'))
-                        <a href="{{ route('login') }}"
-                           class="rounded-xl border-[3px] border-black bg-white px-3 py-1.5 font-hand text-base shadow-[3px_3px_0_0_#000] transition hover:-translate-y-0.5 hover:bg-[#B8FF00] focus:outline-none focus-visible:ring-4 focus-visible:ring-black/30 sm:px-4">
-                            Masuk
-                        </a>
-                    @endif
-                    @if (Route::has('register'))
-                        <a href="{{ route('register') }}"
-                           class="rounded-xl border-[3px] border-black bg-[#8A2BE2] px-3 py-1.5 font-hand text-base text-white shadow-[3px_3px_0_0_#000] transition hover:-translate-y-0.5 hover:bg-[#7A1FD0] focus:outline-none focus-visible:ring-4 focus-visible:ring-black/30 sm:px-4">
-                            Daftar
-                        </a>
-                    @endif
-                </div>
-            </header>
-
+        <div class="mx-auto flex w-full max-w-6xl flex-1 flex-col px-4 py-6 sm:px-6 sm:py-10">
             {{-- Konten --}}
             <main class="flex flex-1 items-center justify-center py-8 sm:py-12">
                 <div class="grid w-full max-w-4xl overflow-hidden rounded-[32px] border-[3px] border-black bg-neo-cream shadow-[10px_10px_0_0_#000] lg:grid-cols-[1.05fr_1fr]">
@@ -85,10 +65,6 @@
 
                     {{-- Panel form --}}
                     <section class="p-6 sm:p-10">
-                        <a href="/" class="mb-6 inline-flex items-center gap-2 lg:hidden">
-                            <x-application-logo class="h-10 w-10" />
-                            <span class="font-display text-2xl font-extrabold">Edu.com</span>
-                        </a>
 
                         {{ $slot }}
                     </section>

@@ -1,53 +1,61 @@
-@extends('layouts.app')
-
-@section('content')
-<link href="https://fonts.googleapis.com/css2?family=Patrick+Hand&display=swap" rel="stylesheet">
-
-<div class="min-h-screen bg-[#FFE600] px-4 py-10" style="font-family: 'Patrick Hand', cursive;">
+<x-app-layout>
     <div class="mx-auto max-w-3xl">
-
-        <a href="{{ route('scholarships.index') }}"
-           class="mb-4 inline-block rounded-xl border-2 border-black bg-white px-4 py-1 text-sm shadow-[3px_3px_0_0_#000] hover:bg-[#B8FF00] focus:outline-none focus-visible:ring-4 focus-visible:ring-black">
+        <a href="{{ route('home') }}"
+           class="mb-5 inline-flex items-center gap-2 rounded-xl border-[3px] border-black bg-white px-4 py-1.5 font-hand text-base shadow-[3px_3px_0_0_#000] transition hover:-translate-y-0.5 hover:bg-[#B8FF00] focus:outline-none focus-visible:ring-4 focus-visible:ring-black/30">
+            <span aria-hidden="true">&larr;</span>
             Kembali ke daftar beasiswa
         </a>
 
         {{-- Ringkasan beasiswa --}}
-        <section class="mb-6 rounded-3xl border-2 border-black bg-[#FFFDF5] p-6 shadow-[6px_6px_0_0_#000]">
-            <h1 class="text-3xl leading-tight">{{ $scholarship->name }}</h1>
-            <p class="mt-1 text-gray-700">{{ $scholarship->institution }}</p>
+        <section class="neo-card p-5 sm:p-6">
+            <span class="neo-badge bg-[#B8FF00] text-black">Pengajuan</span>
 
-            <div class="mt-4 rounded-xl border-2 border-black bg-[#EEF1F8] p-3 text-sm">
-                <p class="font-bold">Syarat utama:</p>
-                <p>{{ $scholarship->requirements }}</p>
+            <h1 class="mt-3 font-display text-2xl font-extrabold leading-tight sm:text-3xl">
+                {{ $scholarship->Nama }}
+            </h1>
+            <p class="mt-1 font-hand text-lg text-black/70">
+                {{ $scholarship->Penyelenggara ?: '-' }}
+            </p>
+
+            <div class="mt-4 rounded-xl border-2 border-black bg-[#EEF1F8] p-3">
+                <p class="font-display text-xs font-extrabold uppercase tracking-wide">Syarat utama:</p>
+                <p class="mt-0.5 font-hand text-base leading-snug">{{ $scholarship->SyaratUtama }}</p>
             </div>
 
-            <div class="mt-4 flex flex-wrap items-center gap-3 text-sm">
-                <div class="rounded-xl border-2 border-black bg-[#FFD9A8] px-4 py-2 text-center">
-                    <span class="block text-xs">Sisa kuota</span>
-                    <span class="text-xl">{{ $scholarship->remaining_quota }}/{{ $scholarship->quota }}</span>
+            <div class="mt-4 flex flex-wrap items-center gap-2">
+                <div class="rounded-xl border-2 border-black bg-[#E7FFB8] px-3 py-1.5 text-center">
+                    <span class="block font-hand text-xs leading-none">Sisa kuota</span>
+                    <span class="font-display text-xl font-extrabold leading-tight">
+                        {{ $scholarship->remainingQuota() }}/{{ $scholarship->JumlahKursi }}
+                    </span>
                 </div>
-                <span class="rounded-md border-2 border-black bg-[#9ED8FF] px-2 py-1">
-                    Dibuka: {{ $scholarship->open_date->translatedFormat('d F Y') }}
+                <span class="rounded-md border-2 border-black bg-[#9ED8FF] px-2 py-1 font-hand text-sm">
+                    Dibuka: {{ $scholarship->Dibuka?->locale('id')->translatedFormat('d F Y') ?? '-' }}
                 </span>
-                <span class="rounded-md border-2 border-black bg-[#FFD27A] px-2 py-1">
-                    Ditutup: {{ $scholarship->close_date->translatedFormat('d F Y') }}
+                <span class="rounded-md border-2 border-black bg-[#FFD27A] px-2 py-1 font-hand text-sm">
+                    Ditutup: {{ $scholarship->Ditutup?->locale('id')->translatedFormat('d F Y') ?? '-' }}
                 </span>
+                <span class="neo-chip bg-white">{{ $scholarship->Jenjang }}</span>
+                <span class="neo-chip bg-white">{{ $scholarship->Lokasi }}</span>
             </div>
         </section>
 
-        {{-- Form --}}
+        {{-- Formulir pengajuan --}}
         <form method="POST"
               action="{{ route('applications.store', $scholarship) }}"
               enctype="multipart/form-data"
-              class="rounded-3xl border-2 border-black bg-[#FFFDF5] p-6 shadow-[6px_6px_0_0_#000]">
+              class="neo-card mt-6 p-5 sm:p-6">
             @csrf
 
-            <h2 class="mb-4 text-2xl">Formulir pengajuan</h2>
+            <h2 class="font-display text-2xl font-extrabold">Formulir pengajuan</h2>
+            <p class="mt-1 font-hand text-base text-black/70">
+                Isi data berikut dengan benar. Berkas akan disimpan bersama pengajuanmu.
+            </p>
 
             @if ($errors->any())
-                <div class="mb-5 rounded-xl border-2 border-black bg-[#FF8A80] p-3 text-sm" role="alert">
-                    <p class="font-bold">Pengajuan belum bisa dikirim:</p>
-                    <ul class="list-disc pl-5">
+                <div class="mt-4 rounded-xl border-2 border-black bg-[#FF8A80] p-3" role="alert">
+                    <p class="font-display text-sm font-extrabold">Pengajuan belum bisa dikirim:</p>
+                    <ul class="mt-1 list-disc space-y-0.5 pl-5 font-hand text-sm">
                         @foreach ($errors->all() as $error)
                             <li>{{ $error }}</li>
                         @endforeach
@@ -55,47 +63,93 @@
                 </div>
             @endif
 
-            <div class="mb-5">
-                <label for="name" class="mb-1 block">Nama pelamar</label>
-                <input id="name" type="text" value="{{ auth()->user()->name }}" readonly
-                       class="w-full rounded-xl border-2 border-black bg-gray-100 px-3 py-2">
+            <div class="mt-5">
+                <label for="name" class="neo-label">Nama pelamar</label>
+                <input id="name"
+                       type="text"
+                       value="{{ auth()->user()->name }}"
+                       readonly
+                       class="neo-input cursor-not-allowed bg-black/5">
             </div>
 
-            <div class="mb-5 grid gap-5 sm:grid-cols-2">
-                <div>
-                    <label for="semester" class="mb-1 block">Semester saat ini</label>
-                    <input id="semester" name="semester" type="number" min="1" max="14" required
-                           value="{{ old('semester') }}"
-                           class="w-full rounded-xl border-2 border-black bg-[#B8FF00] px-3 py-2 focus:outline-none focus-visible:ring-4 focus-visible:ring-black">
-                    <p class="mt-1 text-xs text-gray-600">Minimal semester {{ $scholarship->min_semester }}</p>
+            <div class="mt-4 grid gap-4 sm:grid-cols-2">
+                <div class="sm:col-span-2">
+                    <label for="NamaUniversitas" class="neo-label">Nama universitas</label>
+                    <input id="NamaUniversitas"
+                           name="NamaUniversitas"
+                           type="text"
+                           value="{{ old('NamaUniversitas') }}"
+                           placeholder="Contoh: Universitas Indonesia"
+                           required
+                           class="neo-input">
                 </div>
+
+                <div class="sm:col-span-2">
+                    <label for="AlamatUniv" class="neo-label">Alamat universitas</label>
+                    <textarea id="AlamatUniv"
+                              name="AlamatUniv"
+                              rows="2"
+                              placeholder="Kota, provinsi, atau alamat lengkap kampus"
+                              required
+                              class="neo-input resize-y">{{ old('AlamatUniv') }}</textarea>
+                </div>
+
                 <div>
-                    <label for="ipk" class="mb-1 block">IPK</label>
-                    <input id="ipk" name="ipk" type="number" step="0.01" min="0" max="4" required
+                    <label for="Semester" class="neo-label">Semester saat ini</label>
+                    <input id="Semester"
+                           name="Semester"
+                           type="number"
+                           min="{{ $scholarship->MinSemester }}"
+                           max="14"
+                           value="{{ old('Semester') }}"
+                           required
+                           class="neo-input">
+                    <p class="mt-1 font-hand text-sm text-black/60">
+                        Minimal semester {{ $scholarship->MinSemester }}.
+                    </p>
+                </div>
+
+                <div>
+                    <label for="ipk" class="neo-label">IPK</label>
+                    <input id="ipk"
+                           name="ipk"
+                           type="number"
+                           step="0.01"
+                           min="{{ $scholarship->MinIpk }}"
+                           max="4"
                            value="{{ old('ipk') }}"
-                           class="w-full rounded-xl border-2 border-black bg-[#B8FF00] px-3 py-2 focus:outline-none focus-visible:ring-4 focus-visible:ring-black">
-                    <p class="mt-1 text-xs text-gray-600">Minimal IPK {{ number_format($scholarship->min_ipk, 2) }}</p>
+                           required
+                           class="neo-input">
+                    <p class="mt-1 font-hand text-sm text-black/60">
+                        Minimal IPK {{ number_format($scholarship->MinIpk, 2) }}.
+                    </p>
                 </div>
             </div>
 
-            <div class="mb-6">
-                <label for="document" class="mb-1 block">Berkas persyaratan (PDF, maks. 2 MB)</label>
-                <input id="document" name="document" type="file" accept="application/pdf" required
-                       class="w-full rounded-xl border-2 border-black bg-white px-3 py-2 file:mr-3 file:rounded-lg file:border-2 file:border-black file:bg-[#9ED8FF] file:px-3 file:py-1 focus:outline-none focus-visible:ring-4 focus-visible:ring-black">
-                <p class="mt-1 text-xs text-gray-600">Gabungkan transkrip nilai resmi dan dokumen pendukung dalam satu file PDF.</p>
+            <div class="mt-4">
+                <label for="document" class="neo-label">Berkas persyaratan (PDF, maks. 2 MB)</label>
+                <input id="document"
+                       name="document"
+                       type="file"
+                       accept="application/pdf"
+                       required
+                       class="w-full rounded-xl border-[3px] border-black bg-white px-3 py-2 font-hand text-base file:mr-3 file:rounded-lg file:border-2 file:border-black file:bg-[#9ED8FF] file:px-3 file:py-1 focus:outline-none focus-visible:ring-4 focus-visible:ring-[#B8FF00]">
+                <p class="mt-1 font-hand text-sm text-black/60">
+                    Gabungkan transkrip nilai resmi dan dokumen pendukung dalam satu file PDF.
+                </p>
             </div>
 
-            <div class="flex flex-wrap gap-3">
+            <div class="mt-6 flex flex-wrap gap-3">
                 <button type="submit"
-                        class="rounded-xl border-2 border-black bg-[#1E88E5] px-6 py-2 text-white shadow-[4px_4px_0_0_#000] hover:translate-x-[2px] hover:translate-y-[2px] hover:shadow-[2px_2px_0_0_#000] focus:outline-none focus-visible:ring-4 focus-visible:ring-black">
+                        class="inline-flex items-center justify-center gap-2 rounded-xl border-[3px] border-black bg-[#1E88E5] px-6 py-2.5 font-display text-base font-extrabold text-white shadow-[4px_4px_0_0_#000] transition hover:-translate-y-0.5 hover:shadow-[5px_6px_0_0_#000] active:translate-y-0.5 active:shadow-[2px_2px_0_0_#000] focus:outline-none focus-visible:ring-4 focus-visible:ring-black/30">
                     Kirim pengajuan
+                    <span aria-hidden="true">&rarr;</span>
                 </button>
-                <a href="{{ route('scholarships.index') }}"
-                   class="rounded-xl border-2 border-black bg-white px-6 py-2 shadow-[4px_4px_0_0_#000] hover:bg-gray-100 focus:outline-none focus-visible:ring-4 focus-visible:ring-black">
+                <a href="{{ route('home') }}"
+                   class="inline-flex items-center justify-center rounded-xl border-[3px] border-black bg-white px-6 py-2.5 font-display text-base font-extrabold shadow-[4px_4px_0_0_#000] transition hover:-translate-y-0.5 hover:bg-[#B8FF00] focus:outline-none focus-visible:ring-4 focus-visible:ring-black/30">
                     Batal
                 </a>
             </div>
         </form>
     </div>
-</div>
-@endsection
+</x-app-layout>
