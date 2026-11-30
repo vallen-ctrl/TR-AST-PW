@@ -10,7 +10,14 @@ use Illuminate\Support\Facades\Route;
 
 Route::get('/', [HomeController::class, 'index'])->name('home');
 
-Route::get('/statusPengajuan', [ApplicationController::class, 'index'])
+// Admin diarahkan ke dashboard admin, user biasa ke status pengajuan
+Route::get('/statusPengajuan', function () {
+    if (auth()->user()->role === 'admin') {
+        return redirect()->route('admin.dashboard');
+    }
+
+    return app(ApplicationController::class)->index();
+})
     ->middleware(['auth', 'verified'])
     ->name('dashboard');
 
