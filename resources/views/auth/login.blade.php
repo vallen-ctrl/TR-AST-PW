@@ -2,7 +2,7 @@
     <div class="mb-7">
         <span class="neo-badge bg-[#B8FF00] text-black">Masuk</span>
         <h2 class="mt-3 font-display text-3xl font-extrabold leading-tight sm:text-4xl">
-            Halo lagi! <span class="inline-block -rotate-6">👋</span>
+            Halo lagi!
         </h2>
         <p class="mt-2 font-hand text-lg text-black/70">
             Masuk buat lanjut cari beasiswa impianmu.

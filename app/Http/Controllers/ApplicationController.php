@@ -11,9 +11,7 @@ use Illuminate\Validation\ValidationException;
 
 class ApplicationController extends Controller
 {
-    /**
-     * Tampilkan status pengajuan milik user yang sedang login.
-     */
+
     public function index()
     {
         $applications = Memiliki::query()
@@ -27,9 +25,7 @@ class ApplicationController extends Controller
         ]);
     }
 
-    /**
-     * Tampilkan halaman formulir pengajuan beasiswa.
-     */
+
     public function create(Request $request, Beasiswa $beasiswa)
     {
         if ($beasiswa->isClosed()) {
@@ -62,9 +58,7 @@ class ApplicationController extends Controller
         ]);
     }
 
-    /**
-     * Simpan pengajuan beasiswa ke tabel memiliki.
-     */
+
     public function store(Request $request, Beasiswa $beasiswa)
     {
         $validated = $request->validate([
@@ -96,7 +90,7 @@ class ApplicationController extends Controller
 
         try {
             DB::transaction(function () use ($request, $beasiswa, $validated, &$storedPath) {
-                // Kunci baris beasiswa agar kuota tidak bentrok saat banyak pengajuan.
+    
                 $scholarship = Beasiswa::query()
                     ->whereKey($beasiswa->getKey())
                     ->lockForUpdate()
@@ -156,7 +150,7 @@ class ApplicationController extends Controller
                 $scholarship->increment('SudahMasuk');
             });
         } catch (\Throwable $exception) {
-            // Jangan tinggalkan file yatim kalau transaksi gagal.
+           
             if ($storedPath) {
                 Storage::disk('local')->delete($storedPath);
             }

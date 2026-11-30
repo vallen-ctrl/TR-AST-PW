@@ -2,7 +2,7 @@
     <div class="mb-7">
         <span class="neo-badge bg-[#F7941D] text-black">Daftar</span>
         <h2 class="mt-3 font-display text-3xl font-extrabold leading-tight sm:text-4xl">
-            Buat akun baru 🚀
+            Buat akun baru 
         </h2>
         <p class="mt-2 font-hand text-lg text-black/70">
             Gratis, cepat, dan langsung bisa cari beasiswa.
