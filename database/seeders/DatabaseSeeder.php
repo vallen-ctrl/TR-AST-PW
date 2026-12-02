@@ -27,6 +27,7 @@ class DatabaseSeeder extends Seeder
 
         $this->call([
             BeasiswaSeeder::class,
+            AdminSeeder::class,
         ]);
     }
 }
