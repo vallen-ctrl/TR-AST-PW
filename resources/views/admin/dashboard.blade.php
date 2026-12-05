@@ -90,7 +90,12 @@ tbody tr:hover td{background:rgba(184,255,0,.18)}
   </a>
   <div class="menu">
     <a href="{{ route('admin.dashboard') }}" class="aktif" aria-current="page">Pengajuan masuk</a>
+    <a href="{{ route('admin.beasiswa.index') }}">Daftar beasiswa</a>
     <a href="{{ route('admin.beasiswa.create') }}">Tambah beasiswa</a>
+    <form method="POST" action="{{ route('logout') }}" style="display:inline">
+      @csrf
+      <button type="submit" class="btn btn-bahaya btn-kecil">Keluar</button>
+    </form>
   </div>
 </nav>
 

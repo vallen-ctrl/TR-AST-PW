@@ -101,8 +101,17 @@
                                 Keluar
                             </x-dropdown-link>
                         </form>
-                    </x-slot>
+                                  </x-slot>
                 </x-dropdown>
+
+                {{-- Tombol Keluar (desktop) --}}
+                <form method="POST" action="{{ route('logout') }}" class="hidden sm:block">
+                    @csrf
+                    <button type="submit"
+                            class="rounded-xl border-[3px] border-black bg-[#FF8A80] px-3 py-1.5 font-hand text-base shadow-[3px_3px_0_0_#000] transition hover:-translate-y-0.5 hover:bg-[#B8FF00] focus:outline-none focus-visible:ring-4 focus-visible:ring-black/30">
+                        Keluar
+                    </button>
+                </form>
             @else
                 <div class="hidden items-center gap-2 sm:flex">
                     @if (Route::has('login'))
