@@ -6,6 +6,9 @@ use App\Http\Controllers\Controller;
 use App\Models\Beasiswa;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\Log;
+use Illuminate\Validation\Rule;
+use Illuminate\Validation\ValidationException;
 
 class BeasiswaController extends Controller
 {
@@ -111,7 +114,7 @@ class BeasiswaController extends Controller
         // Saat edit, kuota tidak boleh lebih kecil dari jumlah yang sudah masuk.
         $minKuota = max(1, (int) ($beasiswa?->SudahMasuk ?? 0));
 
-        return $request->validate([
+        $data = $request->validate([
             'Nama' => ['required', 'string', 'max:150'],
             'Penyelenggara' => ['required', 'string', 'max:150'],
             'Jenjang' => ['required', 'string', 'max:50'],
@@ -119,6 +122,7 @@ class BeasiswaController extends Controller
             'MinSemester' => ['required', 'integer', 'min:1', 'max:14'],
             'MinIpk' => ['required', 'numeric', 'min:0', 'max:4'],
             'JumlahKursi' => ['required', 'integer', 'min:'.$minKuota, 'max:100000'],
+            'status' => [Rule::in(["dibuka", "ditutup"])], //tambah bagian ini
             'Dibuka' => ['required', 'date_format:Y-m-d'],
             'Ditutup' => ['required', 'date_format:Y-m-d', 'after_or_equal:Dibuka'],
             'Deskripsi' => ['required', 'string', 'max:5000'],
@@ -144,6 +148,20 @@ class BeasiswaController extends Controller
             'Ditutup' => 'Tanggal ditutup',
             'SyaratUtama' => 'Syarat utama',
         ]);
+
+        // Cegah membuka kembali beasiswa yang tanggal tutupnya sudah lewat.
+        if (
+            $beasiswa
+            && $beasiswa->status === 'ditutup'
+            && ($data['status'] ?? $beasiswa->status) === 'dibuka'
+            && Carbon::parse($data['Ditutup'])->endOfDay()->lessThan(now())
+        ) {
+            throw ValidationException::withMessages([
+                'status' => 'Status tidak dapat diubah menjadi dibuka karena tanggal ditutup sudah lewat.',
+            ]);
+        }
+
+        return $data;
     }
 
     /**

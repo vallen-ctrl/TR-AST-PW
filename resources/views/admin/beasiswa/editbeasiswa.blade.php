@@ -161,7 +161,7 @@ footer b { font-family: 'Baloo 2', cursive; font-weight: 800; color: #000; }
     text-transform: uppercase;
     letter-spacing: .04em;
 }
-input, textarea {
+input, textarea, select {
     width: 100%;
     font-family: 'Patrick Hand', cursive;
     font-size: 19px;
@@ -172,8 +172,8 @@ input, textarea {
     padding: 10px 14px;
 }
 textarea { resize: vertical; }
-input:focus, textarea:focus { outline: none; box-shadow: 0 0 0 4px var(--lime); }
-.f-err input, .f-err textarea { background: #FFE3E0; box-shadow: 3px 3px 0 var(--merah); }
+input:focus, textarea:focus, select:focus { outline: none; box-shadow: 0 0 0 4px var(--lime); }
+.f-err input, .f-err textarea, .f-err select { background: #FFE3E0; box-shadow: 3px 3px 0 var(--merah); }
 .pesan {
     margin-top: 6px;
     display: inline-block;
@@ -227,7 +227,7 @@ input:focus, textarea:focus { outline: none; box-shadow: 0 0 0 4px var(--lime); 
     @if (session('status'))
         <div class="flash" role="status">{{ session('status') }}</div>
     @endif
- 
+
     @if (session('error'))
         <div class="error-umum" role="alert">{{ session('error') }}</div>
     @endif
@@ -293,6 +293,14 @@ input:focus, textarea:focus { outline: none; box-shadow: 0 0 0 4px var(--lime); 
                 <label for="Ditutup">Ditutup</label>
                 <input id="Ditutup" type="date" name="Ditutup" value="{{ old('Ditutup', $beasiswa->Ditutup ? \Carbon\Carbon::parse($beasiswa->Ditutup)->format('Y-m-d') : '') }}" required>
                 @error('Ditutup') <div class="pesan">{{ $message }}</div> @enderror
+            </div>
+            <div class="f penuh @error('status') f-err @enderror">
+                <label for="status">Status</label>
+                <select id="status" name="status">
+                    <option value="dibuka" @selected(old('status', $beasiswa->status) === 'dibuka')>Dibuka</option>
+                    <option value="ditutup" @selected(old('status', $beasiswa->status) === 'ditutup')>Ditutup</option>
+                </select>
+                @error('status') <div class="pesan">{{ $message }}</div> @enderror
             </div>
             <div class="f penuh @error('Deskripsi') f-err @enderror">
                 <label for="Deskripsi">Deskripsi</label>
