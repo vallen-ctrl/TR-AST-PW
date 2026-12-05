@@ -41,8 +41,11 @@ Route::middleware(['auth', RoleMiddleware::class.':admin'])
     ->group(function () {
         Route::get('/', [AdminDashboardController::class, 'index'])->name('dashboard');
         Route::patch('/pengajuan/{pengajuan}', [AdminDashboardController::class, 'update'])->name('pengajuan.update');
+        Route::get('/beasiswa', [AdminBeasiswaController::class, 'index'])->name('beasiswa.index');
         Route::get('/beasiswa/tambah', [AdminBeasiswaController::class, 'create'])->name('beasiswa.create');
         Route::post('/beasiswa', [AdminBeasiswaController::class, 'store'])->name('beasiswa.store');
+        Route::get('/beasiswa/{beasiswa}/edit', [AdminBeasiswaController::class, 'edit'])->name('beasiswa.edit');
+        Route::put('/beasiswa/{beasiswa}', [AdminBeasiswaController::class, 'update'])->name('beasiswa.update');
     });
 
 require __DIR__.'/auth.php';

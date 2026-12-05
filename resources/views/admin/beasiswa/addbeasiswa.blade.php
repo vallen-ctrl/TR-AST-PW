@@ -382,9 +382,14 @@ input:focus, textarea:focus {
         <span>Edu<b>.</b>com</span>
     </a>
 
-    <div class="menu">
+     <div class="menu">
         <a href="{{ route('admin.dashboard') }}">Pengajuan masuk</a>
+        <a href="{{ route('admin.beasiswa.index') }}">Daftar beasiswa</a>
         <a href="{{ route('admin.beasiswa.create') }}" class="aktif" aria-current="page">Tambah beasiswa</a>
+        <form method="POST" action="{{ route('logout') }}" style="display:inline">
+            @csrf
+            <button type="submit" class="btn btn-bahaya btn-kecil">Keluar</button>
+        </form>
     </div>
 </nav>
 
