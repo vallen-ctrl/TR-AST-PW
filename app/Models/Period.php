@@ -92,4 +92,20 @@ class Period extends Model
             && $this->Ditutup
             && now()->between($this->Dibuka, $this->Ditutup);
     }
+
+    /**
+     * Status periode untuk tampilan: dibuka, belum_dibuka, atau ditutup.
+     */
+    public function displayStatus(): string
+    {
+        if ($this->isOpen()) {
+            return 'dibuka';
+        }
+
+        if ($this->status === 'dibuka' && $this->Dibuka && now()->lessThan($this->Dibuka)) {
+            return 'belum_dibuka';
+        }
+
+        return 'ditutup';
+    }
 }

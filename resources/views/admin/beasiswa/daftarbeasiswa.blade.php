@@ -443,18 +443,16 @@
     @php
     $badgeStyles = [
     'open' => 'bg-[#B8FF00] text-black',
-    'soon' => 'bg-[#FF9F1C] text-black',
+    'not_open' => 'bg-[#FFD27A] text-black',
     'full' => 'bg-[#FFC46B] text-black',
     'closed' => 'bg-[#FF8A80] text-black',
-    'not_open' => 'bg-[#FFD27A] text-black',
     ];
 
     $quotaStyles = [
     'open' => 'bg-[#E7FFB8]',
-    'soon' => 'bg-[#FFC46B]',
+    'not_open' => 'bg-[#FFFDF5]',
     'full' => 'bg-[#FFC46B]',
     'closed' => 'bg-[#FFFDF5]',
-    'not_open' => 'bg-[#FFFDF5]',
     ];
     @endphp
 

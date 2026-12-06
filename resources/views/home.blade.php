@@ -18,18 +18,28 @@
         @php
             $badgeStyles = [
                 'open' => 'bg-[#B8FF00] text-black',
-                'soon' => 'bg-[#FF9F1C] text-black',
+                'not_open' => 'bg-[#FFD27A] text-black',
                 'full' => 'bg-[#FFC46B] text-black',
                 'closed' => 'bg-[#FF8A80] text-black',
-                'not_open' => 'bg-[#FFD27A] text-black',
             ];
 
             $quotaStyles = [
                 'open' => 'bg-[#E7FFB8]',
-                'soon' => 'bg-[#FFC46B]',
+                'not_open' => 'bg-[#FFFDF5]',
                 'full' => 'bg-[#FFC46B]',
                 'closed' => 'bg-[#FFFDF5]',
-                'not_open' => 'bg-[#FFFDF5]',
+            ];
+
+            $periodStatusLabels = [
+                'dibuka' => 'Dibuka',
+                'belum_dibuka' => 'Belum Dibuka',
+                'ditutup' => 'Ditutup',
+            ];
+
+            $periodStatusStyles = [
+                'dibuka' => 'bg-[#B8FF00]',
+                'belum_dibuka' => 'bg-[#FFD27A]',
+                'ditutup' => 'bg-[#FF8A80]',
             ];
         @endphp
 
@@ -59,7 +69,7 @@
                                 </span>
                                 <span class="min-w-0 flex-1">
                                     <span class="block font-hand text-xs leading-none text-black/60">Program</span>
-                                    <select id="filter-program" name="program" class="neo-select mt-1 pr-7">
+                                    <select id="filter-program" name="program" class="neo-select mt-1 pr-7" onchange="this.form.submit()">
                                         <option value="">Semua Program</option>
                                         @foreach ($programs as $program)
                                             <option value="{{ $program }}" @selected($filters['program'] === $program)>{{ $program }}</option>
@@ -82,7 +92,7 @@
                                 </span>
                                 <span class="min-w-0 flex-1">
                                     <span class="block font-hand text-xs leading-none text-black/60">Lokasi</span>
-                                    <select id="filter-lokasi" name="lokasi" class="neo-select mt-1 pr-7">
+                                    <select id="filter-lokasi" name="lokasi" class="neo-select mt-1 pr-7" onchange="this.form.submit()">
                                         <option value="">Semua Lokasi</option>
                                         @foreach ($locations as $location)
                                             <option value="{{ $location }}" @selected($filters['lokasi'] === $location)>{{ $location }}</option>
@@ -105,7 +115,7 @@
                                 </span>
                                 <span class="min-w-0 flex-1">
                                     <span class="block font-hand text-xs leading-none text-black/60">Semester</span>
-                                    <select id="filter-semester" name="semester" class="neo-select mt-1 pr-7">
+                                    <select id="filter-semester" name="semester" class="neo-select mt-1 pr-7" onchange="this.form.submit()">
                                         <option value="">Semua Semester</option>
                                         @foreach ($semesters as $semester)
                                             <option value="{{ $semester }}" @selected((string) $filters['semester'] === (string) $semester)>Semester {{ $semester }}</option>
@@ -117,6 +127,13 @@
                                 </svg>
                             </label>
                         </div>
+
+                        <noscript>
+                            <button type="submit"
+                                    class="mt-3 inline-flex w-full items-center justify-center rounded-xl border-[3px] border-black bg-[#B8FF00] px-4 py-2 font-display text-base font-extrabold text-black shadow-[3px_3px_0_0_#000] transition hover:-translate-y-0.5 focus:outline-none focus-visible:ring-4 focus-visible:ring-black/30">
+                                Terapkan Filter
+                            </button>
+                        </noscript>
                     </form>
                 </section>
 
@@ -199,8 +216,8 @@
                                                             {{ $period['open_date'] }} &mdash; {{ $period['close_date'] }}
                                                         </p>
                                                         <div class="mt-1 flex flex-wrap items-center gap-1.5">
-                                                            <span class="rounded-md border-2 border-black px-1.5 py-0.5 font-hand text-[11px] leading-tight {{ $period['status'] === 'dibuka' ? 'bg-[#B8FF00]' : 'bg-[#FF8A80]' }}">
-                                                                {{ $period['status'] === 'dibuka' ? 'Dibuka' : 'Ditutup' }}
+                                                            <span class="rounded-md border-2 border-black px-1.5 py-0.5 font-hand text-[11px] leading-tight {{ $periodStatusStyles[$period['status']] ?? 'bg-[#FF8A80]' }}">
+                                                                {{ $periodStatusLabels[$period['status']] ?? 'Ditutup' }}
                                                             </span>
                                                             @if ($period['is_current'])
                                                                 <span class="rounded-md border-2 border-black bg-[#9ED8FF] px-1.5 py-0.5 font-hand text-[11px] leading-tight">

@@ -1,5 +1,17 @@
 <x-app-layout>
-    @php($periodeAktif = $period ?? $scholarship->currentPeriod())
+    @php
+        $periodeAktif = $period ?? $scholarship->currentPeriod();
+        $periodStatusLabels = [
+            'dibuka' => 'Dibuka',
+            'belum_dibuka' => 'Belum Dibuka',
+            'ditutup' => 'Ditutup',
+        ];
+        $periodStatusStyles = [
+            'dibuka' => 'bg-[#B8FF00]',
+            'belum_dibuka' => 'bg-[#FFD27A]',
+            'ditutup' => 'bg-[#FF8A80]',
+        ];
+    @endphp
 
     <div class="mx-auto max-w-3xl">
         <a href="{{ route('home') }}"
@@ -67,8 +79,8 @@
                                     {{ $item->Ditutup?->locale('id')->translatedFormat('d F Y') ?? '-' }}
                                 </p>
                                 <div class="mt-1 flex flex-wrap items-center gap-1.5">
-                                    <span class="rounded-md border-2 border-black px-1.5 py-0.5 font-hand text-[11px] leading-tight {{ $item->status === 'dibuka' ? 'bg-[#B8FF00]' : 'bg-[#FF8A80]' }}">
-                                        {{ $item->status === 'dibuka' ? 'Dibuka' : 'Ditutup' }}
+                                    <span class="rounded-md border-2 border-black px-1.5 py-0.5 font-hand text-[11px] leading-tight {{ $periodStatusStyles[$item->displayStatus()] ?? 'bg-[#FF8A80]' }}">
+                                        {{ $periodStatusLabels[$item->displayStatus()] ?? 'Ditutup' }}
                                     </span>
                                     @if ($item->id === $periodeAktif?->id)
                                         <span class="rounded-md border-2 border-black bg-[#9ED8FF] px-1.5 py-0.5 font-hand text-[11px] leading-tight">

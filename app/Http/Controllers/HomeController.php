@@ -23,6 +23,7 @@ class HomeController extends Controller
             ->with('periods')
             ->when($filters['program'], fn ($query, $program) => $query->where('Jenjang', $program))
             ->when($filters['lokasi'], fn ($query, $lokasi) => $query->where('Lokasi', $lokasi))
+                                                                                //"WHERE MinSemester <= 3"
             ->when($filters['semester'], fn ($query, $semester) => $query->where('MinSemester', '<=', (int) $semester))
             ->when($filters['q'] !== '', function ($query) use ($filters) {
                 $keyword = '%'.$filters['q'].'%';
@@ -66,14 +67,14 @@ class HomeController extends Controller
             'status' => $status,
             'badge' => match ($status) {
                 'open' => 'Buka',
-                'soon' => 'Segera Dibuka',
+                'not_open' => 'Belum Dibuka',
                 'full' => 'Kuota Penuh',
                 'closed' => 'Ditutup',
                 default => 'Belum Dibuka',
             },
             'priority' => match ($status) {
                 'open' => 0,
-                'soon' => 1,
+                'not_open' => 1,
                 'full' => 2,
                 'closed' => 2,
                 default => 3,
@@ -95,7 +96,7 @@ class HomeController extends Controller
                     'quota' => $period->JumlahKursi,
                     'taken' => $period->SudahMasuk,
                     'remaining' => $period->remainingQuota(),
-                    'status' => $period->status,
+                    'status' => $period->displayStatus(),
                     'is_current' => $period->id === $current?->id,
                 ])
                 ->values()
