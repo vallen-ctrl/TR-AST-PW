@@ -16,7 +16,7 @@ class HomeController extends Controller
             'program' => $request->query('program'),
             'lokasi' => $request->query('lokasi'),
             'semester' => $request->query('semester'),
-            'q' => trim((string) $request->query('q')),
+            'q' => trim((string) $request->query('q')) //GADRUDA,
         ];
 
         $scholarships = Beasiswa::query()
@@ -29,6 +29,7 @@ class HomeController extends Controller
                 $keyword = '%'.$filters['q'].'%';
 
                 $query->where(function ($query) use ($keyword) {
+                    // WHERE Nama like '%GADRUDA%' OR Penyelenggara like '%GADRUDA%'
                     $query->where('Nama', 'like', $keyword)
                         ->orWhere('Penyelenggara', 'like', $keyword);
                 });
