@@ -27,6 +27,7 @@ class Memiliki extends Model
     protected $fillable = [
         'id_user',
         'id_beasiswa',
+        'id_period',
         'NamaUniversitas',
         'Semester',
         'AlamatUniv',
@@ -63,5 +64,13 @@ class Memiliki extends Model
     public function beasiswa(): BelongsTo
     {
         return $this->belongsTo(Beasiswa::class, 'id_beasiswa');
+    }
+
+    /**
+     * Periode beasiswa yang diajukan.
+     */
+    public function period(): BelongsTo
+    {
+        return $this->belongsTo(Period::class, 'id_period');
     }
 }

@@ -56,11 +56,12 @@ footer{border-top:3px solid #000;background:var(--krem);text-align:center;paddin
 footer b{font-family:'Baloo 2',cursive;font-weight:800;color:#000}
 @media (max-width:640px){nav{padding:12px 16px}main{padding:20px 14px 36px}}
 
-.stat{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-bottom:26px}
+.stat{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:16px;margin-bottom:26px}
 .stat div{border:3px solid #000;border-radius:20px;box-shadow:5px 5px 0 #000;padding:14px 18px}
 .stat strong{display:block;font-family:'Baloo 2',cursive;font-weight:800;font-size:40px;line-height:1}
 .stat span{font-size:18px}
 .s1{background:var(--pasir)}.s2{background:var(--lime)}.s3{background:var(--blush)}
+.s4{background:var(--langit)}.s5{background:var(--krem)}
 .filter{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:20px}
 .chip{color:#000;text-decoration:none;background:#fff;border:3px solid #000;border-radius:999px;padding:3px 18px;box-shadow:3px 3px 0 #000;transition:transform .15s,box-shadow .15s,background .15s}
 .chip:hover{background:var(--lime);transform:translateY(-2px);box-shadow:4px 5px 0 #000}
@@ -129,6 +130,14 @@ tbody tr:hover td{background:rgba(184,255,0,.18)}
       <strong>{{ $jumlah['ditolak'] }}</strong>
       <span>Ditolak</span>
     </div>
+    <div class="s4">
+      <strong>{{ $totalBeasiswa }}</strong>
+      <span>Beasiswa Dibuat</span>
+    </div>
+    <div class="s5">
+      <strong>{{ $totalPendaftar }}</strong>
+      <span>Peserta Terdaftar</span>
+    </div>
   </div>
 
   <div class="filter">
@@ -156,7 +165,10 @@ tbody tr:hover td{background:rgba(184,255,0,.18)}
             <div class="nama">{{ $p->user?->name ?? '-' }}</div>
             <div class="surel">{{ $p->user?->email }}</div>
           </td>
-          <td>{{ $p->beasiswa?->Nama ?? '-' }}</td>
+          <td>
+            <div>{{ $p->beasiswa?->Nama ?? '-' }}</div>
+            <div class="surel">{{ $p->period?->Nama ?? '-' }}</div>
+          </td>
           <td>{{ $p->ipk !== null ? number_format($p->ipk, 2) : '-' }}</td>
           <td class="nw">{{ $p->TanggalDaftar?->format('d M Y') ?? '-' }}</td>
           <td>

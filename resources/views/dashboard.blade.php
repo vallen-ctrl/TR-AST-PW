@@ -87,6 +87,9 @@
                         </dl>
 
                         <div class="mt-3 flex flex-wrap items-center gap-2">
+                            @if ($application->period)
+                                <span class="neo-chip bg-[#E7FFB8]">{{ $application->period->Nama }}</span>
+                            @endif
                             <span class="neo-chip bg-white">{{ $application->beasiswa?->Jenjang ?? '-' }}</span>
                             <span class="neo-chip bg-white">{{ $application->beasiswa?->Lokasi ?? '-' }}</span>
                             <span class="neo-chip bg-[#9ED8FF]">

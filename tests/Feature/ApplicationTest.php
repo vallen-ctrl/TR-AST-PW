@@ -8,21 +8,38 @@ use Illuminate\Support\Facades\Storage;
 
 function scholarshipForApplication(array $overrides = []): Beasiswa
 {
-    return Beasiswa::create(array_merge([
+    $period = [
+        'Nama' => $overrides['NamaPeriode'] ?? 'Periode Uji',
+        'Dibuka' => $overrides['Dibuka'] ?? now()->subDay(),
+        'Ditutup' => $overrides['Ditutup'] ?? now()->addMonth(),
+        'status' => $overrides['status'] ?? 'dibuka',
+        'JumlahKursi' => $overrides['JumlahKursi'] ?? 5,
+        'SudahMasuk' => $overrides['SudahMasuk'] ?? 0,
+    ];
+
+    unset(
+        $overrides['NamaPeriode'],
+        $overrides['Dibuka'],
+        $overrides['Ditutup'],
+        $overrides['status'],
+        $overrides['JumlahKursi'],
+        $overrides['SudahMasuk'],
+    );
+
+    $beasiswa = Beasiswa::create(array_merge([
         'Nama' => 'Beasiswa Uji',
         'Penyelenggara' => 'Universitas Uji',
         'Deskripsi' => 'Deskripsi beasiswa uji.',
-        'Dibuka' => now()->subDay(),
-        'Ditutup' => now()->addMonth(),
-        'JumlahKursi' => 5,
-        'SudahMasuk' => 0,
-        'status' => 'dibuka',
         'SyaratUtama' => 'Mahasiswa aktif minimal semester 3.',
         'Jenjang' => 'S1',
         'Lokasi' => 'Dalam Negeri',
         'MinSemester' => 3,
         'MinIpk' => 3.00,
     ], $overrides));
+
+    $beasiswa->periods()->create($period);
+
+    return $beasiswa;
 }
 
 function applicationPayload(array $overrides = []): array
@@ -70,13 +87,14 @@ test('user bisa mengirim pengajuan dan data masuk ke tabel memiliki', function (
     $this->assertDatabaseHas('memiliki', [
         'id_user' => $user->id,
         'id_beasiswa' => $beasiswa->id,
+        'id_period' => $beasiswa->periods()->first()->id,
         'NamaUniversitas' => 'Universitas Uji',
         'AlamatUniv' => 'Jl. Uji No. 1',
         'Semester' => 4,
         'StatusDiterima' => 'menunggu',
     ]);
 
-    expect($beasiswa->fresh()->SudahMasuk)->toBe(1);
+    expect($beasiswa->periods()->first()->SudahMasuk)->toBe(1);
 
     $application = Memiliki::firstOrFail();
     Storage::disk('local')->assertExists($application->UploadFilePath);
@@ -97,7 +115,7 @@ test('pengajuan ganda untuk beasiswa yang sama ditolak', function () {
 
     $response->assertSessionHasErrors('pengajuan');
     expect(Memiliki::count())->toBe(1);
-    expect($beasiswa->fresh()->SudahMasuk)->toBe(1);
+    expect($beasiswa->periods()->first()->SudahMasuk)->toBe(1);
 });
 
 test('pengajuan ditolak jika semester di bawah minimal', function () {
@@ -111,7 +129,7 @@ test('pengajuan ditolak jika semester di bawah minimal', function () {
 
     $response->assertSessionHasErrors('Semester');
     expect(Memiliki::count())->toBe(0);
-    expect($beasiswa->fresh()->SudahMasuk)->toBe(0);
+    expect($beasiswa->periods()->first()->SudahMasuk)->toBe(0);
 });
 
 test('pengajuan ditolak jika ipk di bawah minimal', function () {
@@ -125,7 +143,7 @@ test('pengajuan ditolak jika ipk di bawah minimal', function () {
 
     $response->assertSessionHasErrors('ipk');
     expect(Memiliki::count())->toBe(0);
-    expect($beasiswa->fresh()->SudahMasuk)->toBe(0);
+    expect($beasiswa->periods()->first()->SudahMasuk)->toBe(0);
 });
 
 test('pengajuan ditolak jika kuota beasiswa sudah penuh', function () {

@@ -1,4 +1,6 @@
 <x-app-layout>
+    @php($periodeAktif = $period ?? $scholarship->currentPeriod())
+
     <div class="mx-auto max-w-3xl">
         <a href="{{ route('home') }}"
            class="mb-5 inline-flex items-center gap-2 rounded-xl border-[3px] border-black bg-white px-4 py-1.5 font-hand text-base shadow-[3px_3px_0_0_#000] transition hover:-translate-y-0.5 hover:bg-[#B8FF00] focus:outline-none focus-visible:ring-4 focus-visible:ring-black/30">
@@ -24,20 +26,61 @@
 
             <div class="mt-4 flex flex-wrap items-center gap-2">
                 <div class="rounded-xl border-2 border-black bg-[#E7FFB8] px-3 py-1.5 text-center">
-                    <span class="block font-hand text-xs leading-none">Sisa kuota</span>
+                    <span class="block font-hand text-xs leading-none">Terdaftar</span>
                     <span class="font-display text-xl font-extrabold leading-tight">
-                        {{ $scholarship->remainingQuota() }}/{{ $scholarship->JumlahKursi }}
+                        {{ $periodeAktif?->SudahMasuk ?? 0 }}/{{ $periodeAktif?->JumlahKursi ?? 0 }}
                     </span>
                 </div>
+                @if ($periodeAktif)
+                    <span class="rounded-md border-2 border-black bg-[#E7FFB8] px-2 py-1 font-hand text-sm">
+                        {{ $periodeAktif->Nama }}
+                    </span>
+                @endif
                 <span class="rounded-md border-2 border-black bg-[#9ED8FF] px-2 py-1 font-hand text-sm">
-                    Dibuka: {{ $scholarship->Dibuka?->locale('id')->translatedFormat('d F Y') ?? '-' }}
+                    Dibuka: {{ $periodeAktif?->Dibuka?->locale('id')->translatedFormat('d F Y') ?? '-' }}
                 </span>
                 <span class="rounded-md border-2 border-black bg-[#FFD27A] px-2 py-1 font-hand text-sm">
-                    Ditutup: {{ $scholarship->Ditutup?->locale('id')->translatedFormat('d F Y') ?? '-' }}
+                    Ditutup: {{ $periodeAktif?->Ditutup?->locale('id')->translatedFormat('d F Y') ?? '-' }}
                 </span>
                 <span class="neo-chip bg-white">{{ $scholarship->Jenjang }}</span>
                 <span class="neo-chip bg-white">{{ $scholarship->Lokasi }}</span>
             </div>
+
+            @if ($scholarship->periods->count() > 1)
+                <details class="mt-4 rounded-xl border-2 border-black bg-white">
+                    <summary class="cursor-pointer px-3 py-2 font-display text-sm font-extrabold">
+                        Lihat semua periode ({{ $scholarship->periods->count() }})
+                    </summary>
+
+                    <div class="space-y-2 border-t-2 border-black p-3">
+                        @foreach ($scholarship->periods->sortBy('Dibuka') as $item)
+                            <div class="rounded-xl border-2 border-black p-2.5 {{ $item->id === $periodeAktif?->id ? 'bg-[#E7FFB8]' : 'bg-[#FFFDF5]' }}">
+                                <div class="flex flex-wrap items-center justify-between gap-2">
+                                    <p class="font-display text-sm font-extrabold">{{ $item->Nama }}</p>
+                                    <span class="rounded-md border-2 border-black bg-white px-2 py-0.5 font-hand text-xs leading-tight">
+                                        {{ $item->SudahMasuk }}/{{ $item->JumlahKursi }} terdaftar
+                                    </span>
+                                </div>
+                                <p class="mt-1 font-hand text-xs leading-snug">
+                                    {{ $item->Dibuka?->locale('id')->translatedFormat('d F Y') ?? '-' }}
+                                    &mdash;
+                                    {{ $item->Ditutup?->locale('id')->translatedFormat('d F Y') ?? '-' }}
+                                </p>
+                                <div class="mt-1 flex flex-wrap items-center gap-1.5">
+                                    <span class="rounded-md border-2 border-black px-1.5 py-0.5 font-hand text-[11px] leading-tight {{ $item->status === 'dibuka' ? 'bg-[#B8FF00]' : 'bg-[#FF8A80]' }}">
+                                        {{ $item->status === 'dibuka' ? 'Dibuka' : 'Ditutup' }}
+                                    </span>
+                                    @if ($item->id === $periodeAktif?->id)
+                                        <span class="rounded-md border-2 border-black bg-[#9ED8FF] px-1.5 py-0.5 font-hand text-[11px] leading-tight">
+                                            Periode terdekat
+                                        </span>
+                                    @endif
+                                </div>
+                            </div>
+                        @endforeach
+                    </div>
+                </details>
+            @endif
         </section>
 
         {{-- Formulir pengajuan --}}

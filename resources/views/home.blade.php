@@ -19,6 +19,7 @@
             $badgeStyles = [
                 'open' => 'bg-[#B8FF00] text-black',
                 'soon' => 'bg-[#FF9F1C] text-black',
+                'full' => 'bg-[#FFC46B] text-black',
                 'closed' => 'bg-[#FF8A80] text-black',
                 'not_open' => 'bg-[#FFD27A] text-black',
             ];
@@ -26,6 +27,7 @@
             $quotaStyles = [
                 'open' => 'bg-[#E7FFB8]',
                 'soon' => 'bg-[#FFC46B]',
+                'full' => 'bg-[#FFC46B]',
                 'closed' => 'bg-[#FFFDF5]',
                 'not_open' => 'bg-[#FFFDF5]',
             ];
@@ -152,7 +154,7 @@
 
                                     <div class="mt-3 flex flex-wrap items-center gap-2">
                                         <div class="w-[86px] shrink-0 rounded-xl border-2 border-black {{ $quotaStyles[$scholarship['status']] ?? 'bg-[#FFFDF5]' }} px-2 py-1.5 text-center">
-                                            <span class="block font-hand text-[11px] leading-none">Sisa Kuota</span>
+                                            <span class="block font-hand text-[11px] leading-none">Terdaftar</span>
                                             <span class="font-display text-xl font-extrabold leading-tight">
                                                 {{ $scholarship['taken'] }}/{{ $scholarship['quota'] }}
                                             </span>
@@ -160,6 +162,9 @@
 
                                         <div class="flex min-w-0 flex-1 flex-wrap items-center gap-2">
                                             <div class="space-y-1.5">
+                                                <span class="block whitespace-nowrap rounded-md border-2 border-black bg-[#E7FFB8] px-2 py-0.5 font-hand text-xs leading-tight">
+                                                    {{ $scholarship['period_name'] }}
+                                                </span>
                                                 <span class="block whitespace-nowrap rounded-md border-2 border-black bg-[#9ED8FF] px-2 py-0.5 font-hand text-xs leading-tight">
                                                     Dibuka: {{ $scholarship['open_date'] }}
                                                 </span>
@@ -174,6 +179,40 @@
                                             </ul>
                                         </div>
                                     </div>
+
+                                    @if (count($scholarship['periods']) > 1)
+                                        <details class="mt-3 rounded-xl border-2 border-black bg-white">
+                                            <summary class="cursor-pointer px-3 py-2 font-display text-sm font-extrabold">
+                                                Lihat semua periode ({{ count($scholarship['periods']) }})
+                                            </summary>
+
+                                            <div class="space-y-2 border-t-2 border-black p-3">
+                                                @foreach ($scholarship['periods'] as $period)
+                                                    <div class="rounded-xl border-2 border-black p-2.5 {{ $period['is_current'] ? 'bg-[#E7FFB8]' : 'bg-[#FFFDF5]' }}">
+                                                        <div class="flex flex-wrap items-center justify-between gap-2">
+                                                            <p class="font-display text-sm font-extrabold">{{ $period['name'] }}</p>
+                                                            <span class="rounded-md border-2 border-black bg-white px-2 py-0.5 font-hand text-xs leading-tight">
+                                                                {{ $period['taken'] }}/{{ $period['quota'] }} terdaftar
+                                                            </span>
+                                                        </div>
+                                                        <p class="mt-1 font-hand text-xs leading-snug">
+                                                            {{ $period['open_date'] }} &mdash; {{ $period['close_date'] }}
+                                                        </p>
+                                                        <div class="mt-1 flex flex-wrap items-center gap-1.5">
+                                                            <span class="rounded-md border-2 border-black px-1.5 py-0.5 font-hand text-[11px] leading-tight {{ $period['status'] === 'dibuka' ? 'bg-[#B8FF00]' : 'bg-[#FF8A80]' }}">
+                                                                {{ $period['status'] === 'dibuka' ? 'Dibuka' : 'Ditutup' }}
+                                                            </span>
+                                                            @if ($period['is_current'])
+                                                                <span class="rounded-md border-2 border-black bg-[#9ED8FF] px-1.5 py-0.5 font-hand text-[11px] leading-tight">
+                                                                    Periode terdekat
+                                                                </span>
+                                                            @endif
+                                                        </div>
+                                                    </div>
+                                                @endforeach
+                                            </div>
+                                        </details>
+                                    @endif
 
                                     @if ($scholarship['status'] === 'open')
                                         <a href="{{ route('applications.create', $scholarship['id']) }}"

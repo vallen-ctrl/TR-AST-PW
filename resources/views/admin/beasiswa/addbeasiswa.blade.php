@@ -449,21 +449,7 @@ input:focus, textarea:focus {
                 <input id="MinIpk" type="number" name="MinIpk" value="{{ old('MinIpk') }}" min="0" max="4" step="0.01" required placeholder="3.00">
                 @error('MinIpk') <div class="pesan">{{ $message }}</div> @enderror
             </div>
-            <div class="f penuh @error('JumlahKursi') f-err @enderror">
-                <label for="JumlahKursi">Kuota</label>
-                <input id="JumlahKursi" type="number" name="JumlahKursi" value="{{ old('JumlahKursi') }}" min="1" required placeholder="30">
-                @error('JumlahKursi') <div class="pesan">{{ $message }}</div> @enderror
-            </div>
-            <div class="f @error('Dibuka') f-err @enderror">
-                <label for="Dibuka">Dibuka</label>
-                <input id="Dibuka" type="date" name="Dibuka" value="{{ old('Dibuka') }}" required>
-                @error('Dibuka') <div class="pesan">{{ $message }}</div> @enderror
-            </div>
-            <div class="f @error('Ditutup') f-err @enderror">
-                <label for="Ditutup">Ditutup</label>
-                <input id="Ditutup" type="date" name="Ditutup" value="{{ old('Ditutup') }}" required>
-                @error('Ditutup') <div class="pesan">{{ $message }}</div> @enderror
-            </div>
+            @include('admin.beasiswa.partials.periods')
             <div class="f penuh @error('Deskripsi') f-err @enderror">
                 <label for="Deskripsi">Deskripsi</label>
                 <textarea id="Deskripsi" name="Deskripsi" rows="3" required placeholder="Contoh: Bantuan biaya kuliah bagi mahasiswa berprestasi.">{{ old('Deskripsi') }}</textarea>

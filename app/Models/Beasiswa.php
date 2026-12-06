@@ -30,11 +30,6 @@ class Beasiswa extends Model
         'Nama',
         'Penyelenggara',
         'Deskripsi',
-        'Dibuka',
-        'Ditutup',
-        'JumlahKursi',
-        'SudahMasuk',
-        'status',
         'SyaratUtama',
         'Jenjang',
         'Lokasi',
@@ -48,14 +43,17 @@ class Beasiswa extends Model
     protected function casts(): array
     {
         return [
-            'Dibuka' => 'datetime',
-            'Ditutup' => 'datetime',
-            'JumlahKursi' => 'integer',
-            'SudahMasuk' => 'integer',
             'MinSemester' => 'integer',
             'MinIpk' => 'float',
         ];
     }
+
+    /**
+     * Periode yang dihitung sebagai periode aktif saat ini.
+     */
+    private ?Period $resolvedCurrentPeriod = null;
+
+    private bool $currentPeriodResolved = false;
 
     /**
      * Semua pengajuan untuk beasiswa ini.
@@ -66,28 +64,104 @@ class Beasiswa extends Model
     }
 
     /**
-     * Beasiswa sudah ditutup, baik dari status maupun tanggal.
+     * Semua periode milik beasiswa ini.
+     */
+    public function periods(): HasMany
+    {
+        return $this->hasMany(Period::class, 'id_beasiswa');
+    }
+
+    /**
+     * Periode yang sedang dibuka, atau periode terdekat berikutnya.
+     */
+    public function currentPeriod(): ?Period
+    {
+        if ($this->currentPeriodResolved) {
+            return $this->resolvedCurrentPeriod;
+        }
+
+        $periods = $this->relationLoaded('periods')
+            ? $this->getRelation('periods')
+            : $this->periods()->get();
+
+        $now = now();
+
+        $current = $periods
+            ->filter(fn (Period $period) => $period->status === 'dibuka'
+                && $period->Dibuka
+                && $period->Ditutup
+                && $now->between($period->Dibuka, $period->Ditutup))
+            ->sortBy('Dibuka')
+            ->first();
+
+        if (! $current) {
+            $current = $periods
+                ->filter(fn (Period $period) => $period->status === 'dibuka'
+                    && $period->Dibuka
+                    && $period->Dibuka->greaterThan($now))
+                ->sortBy('Dibuka')
+                ->first();
+        }
+
+        $this->resolvedCurrentPeriod = $current ?? $periods->sortByDesc('Ditutup')->first();
+        $this->currentPeriodResolved = true;
+
+        return $this->resolvedCurrentPeriod;
+    }
+
+    /**
+     * Tanggal buka periode aktif (kompatibilitas tampilan lama).
+     */
+    public function getDibukaAttribute(): mixed
+    {
+        return $this->currentPeriod()?->Dibuka;
+    }
+
+    /**
+     * Tanggal tutup periode aktif (kompatibilitas tampilan lama).
+     */
+    public function getDitutupAttribute(): mixed
+    {
+        return $this->currentPeriod()?->Ditutup;
+    }
+
+    /**
+     * Status periode aktif (kompatibilitas tampilan lama).
+     */
+    public function getStatusAttribute(): string
+    {
+        return $this->currentPeriod()?->status ?? 'ditutup';
+    }
+
+    /**
+     * Beasiswa sudah ditutup: tidak ada periode yang dibuka atau akan dibuka.
      */
     public function isClosed(): bool
     {
-        return $this->status === 'ditutup'
-            || ($this->Ditutup && now()->greaterThan($this->Ditutup));
+        $current = $this->currentPeriod();
+
+        return $current === null || (! $current->isOpen() && ! $this->hasNotOpened());
     }
 
     /**
-     * Beasiswa belum masuk tanggal buka.
+     * Belum ada periode yang dibuka, tetapi ada periode mendatang.
      */
     public function hasNotOpened(): bool
     {
-        return $this->Dibuka && now()->lessThan($this->Dibuka);
+        $current = $this->currentPeriod();
+
+        return $current !== null
+            && $current->status === 'dibuka'
+            && $current->Dibuka
+            && now()->lessThan($current->Dibuka);
     }
 
     /**
-     * Kuota beasiswa sudah penuh.
+     * Kuota pendaftaran periode terdekat sudah penuh.
      */
     public function isFull(): bool
     {
-        return $this->SudahMasuk >= $this->JumlahKursi;
+        return $this->currentPeriod()?->isFull() ?? true;
     }
 
     /**
@@ -95,14 +169,16 @@ class Beasiswa extends Model
      */
     public function isOpen(): bool
     {
-        return ! $this->isClosed() && ! $this->hasNotOpened() && ! $this->isFull();
+        $current = $this->currentPeriod();
+
+        return $current !== null && $current->isOpen() && ! $current->isFull();
     }
 
     /**
-     * Sisa kuota yang masih tersedia.
+     * Sisa kuota pendaftaran periode terdekat.
      */
     public function remainingQuota(): int
     {
-        return max(0, $this->JumlahKursi - $this->SudahMasuk);
+        return $this->currentPeriod()?->remainingQuota() ?? 0;
     }
 }

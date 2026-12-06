@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Beasiswa;
 use App\Models\Memiliki;
+use App\Models\Period;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
@@ -11,11 +12,10 @@ use Illuminate\Validation\ValidationException;
 
 class ApplicationController extends Controller
 {
-
     public function index()
     {
         $applications = Memiliki::query()
-            ->with('beasiswa')
+            ->with(['beasiswa', 'period'])
             ->where('id_user', auth()->id())
             ->orderByDesc('TanggalDaftar')
             ->get();
@@ -25,10 +25,11 @@ class ApplicationController extends Controller
         ]);
     }
 
-
     public function create(Request $request, Beasiswa $beasiswa)
     {
-        if ($beasiswa->isClosed()) {
+        $period = $beasiswa->currentPeriod();
+
+        if (! $period || $beasiswa->isClosed()) {
             return redirect()->route('dashboard')
                 ->with('error', 'Beasiswa ini sudah ditutup.');
         }
@@ -38,26 +39,27 @@ class ApplicationController extends Controller
                 ->with('error', 'Beasiswa ini belum dibuka.');
         }
 
-        if ($beasiswa->isFull()) {
+        if ($period->isFull()) {
             return redirect()->route('dashboard')
-                ->with('error', 'Kuota beasiswa ini sudah penuh.');
+                ->with('error', 'Kuota pendaftaran periode ini sudah penuh.');
         }
 
         $alreadyApplied = Memiliki::query()
             ->where('id_user', $request->user()->id)
             ->where('id_beasiswa', $beasiswa->id)
+            ->where('id_period', $period->id)
             ->exists();
 
         if ($alreadyApplied) {
             return redirect()->route('dashboard')
-                ->with('error', 'Kamu sudah pernah mengajukan beasiswa ini.');
+                ->with('error', 'Kamu sudah pernah mengajukan beasiswa ini pada periode tersebut.');
         }
 
         return view('apply', [
             'scholarship' => $beasiswa,
+            'period' => $period,
         ]);
     }
-
 
     public function store(Request $request, Beasiswa $beasiswa)
     {
@@ -90,21 +92,28 @@ class ApplicationController extends Controller
 
         try {
             DB::transaction(function () use ($request, $beasiswa, $validated, &$storedPath) {
-    
+
                 $scholarship = Beasiswa::query()
                     ->whereKey($beasiswa->getKey())
                     ->lockForUpdate()
                     ->firstOrFail();
 
-                if ($scholarship->isClosed() || $scholarship->hasNotOpened()) {
+                $periode = $scholarship->currentPeriod();
+
+                if (! $periode || $scholarship->isClosed() || $scholarship->hasNotOpened()) {
                     throw ValidationException::withMessages([
                         'pengajuan' => 'Beasiswa ini sudah tidak bisa diajukan.',
                     ]);
                 }
 
-                if ($scholarship->isFull()) {
+                $periode = Period::query()
+                    ->whereKey($periode->id)
+                    ->lockForUpdate()
+                    ->firstOrFail();
+
+                if ($periode->isFull()) {
                     throw ValidationException::withMessages([
-                        'pengajuan' => 'Kuota beasiswa ini sudah penuh.',
+                        'pengajuan' => 'Kuota pendaftaran periode ini sudah penuh.',
                     ]);
                 }
 
@@ -123,11 +132,12 @@ class ApplicationController extends Controller
                 $alreadyApplied = Memiliki::query()
                     ->where('id_user', $request->user()->id)
                     ->where('id_beasiswa', $scholarship->id)
+                    ->where('id_period', $periode->id)
                     ->exists();
 
                 if ($alreadyApplied) {
                     throw ValidationException::withMessages([
-                        'pengajuan' => 'Kamu sudah pernah mengajukan beasiswa ini.',
+                        'pengajuan' => 'Kamu sudah pernah mengajukan beasiswa ini pada periode tersebut.',
                     ]);
                 }
 
@@ -137,6 +147,7 @@ class ApplicationController extends Controller
                 Memiliki::create([
                     'id_user' => $request->user()->id,
                     'id_beasiswa' => $scholarship->id,
+                    'id_period' => $periode->id,
                     'NamaUniversitas' => $validated['NamaUniversitas'],
                     'Semester' => $validated['Semester'],
                     'AlamatUniv' => $validated['AlamatUniv'],
@@ -147,10 +158,10 @@ class ApplicationController extends Controller
                     'ipk' => $validated['ipk'],
                 ]);
 
-                $scholarship->increment('SudahMasuk');
+                $periode->increment('SudahMasuk');
             });
         } catch (\Throwable $exception) {
-           
+
             if ($storedPath) {
                 Storage::disk('local')->delete($storedPath);
             }

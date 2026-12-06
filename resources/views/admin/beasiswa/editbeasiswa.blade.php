@@ -279,29 +279,7 @@ input:focus, textarea:focus, select:focus { outline: none; box-shadow: 0 0 0 4px
                 <input id="MinIpk" type="number" name="MinIpk" value="{{ old('MinIpk', $beasiswa->MinIpk) }}" min="0" max="4" step="0.01" required>
                 @error('MinIpk') <div class="pesan">{{ $message }}</div> @enderror
             </div>
-            <div class="f penuh @error('JumlahKursi') f-err @enderror">
-                <label for="JumlahKursi">Kuota</label>
-                <input id="JumlahKursi" type="number" name="JumlahKursi" value="{{ old('JumlahKursi', $beasiswa->JumlahKursi) }}" min="1" required>
-                @error('JumlahKursi') <div class="pesan">{{ $message }}</div> @enderror
-            </div>
-            <div class="f @error('Dibuka') f-err @enderror">
-                <label for="Dibuka">Dibuka</label>
-                <input id="Dibuka" type="date" name="Dibuka" value="{{ old('Dibuka', $beasiswa->Dibuka ? \Carbon\Carbon::parse($beasiswa->Dibuka)->format('Y-m-d') : '') }}" required>
-                @error('Dibuka') <div class="pesan">{{ $message }}</div> @enderror
-            </div>
-            <div class="f @error('Ditutup') f-err @enderror">
-                <label for="Ditutup">Ditutup</label>
-                <input id="Ditutup" type="date" name="Ditutup" value="{{ old('Ditutup', $beasiswa->Ditutup ? \Carbon\Carbon::parse($beasiswa->Ditutup)->format('Y-m-d') : '') }}" required>
-                @error('Ditutup') <div class="pesan">{{ $message }}</div> @enderror
-            </div>
-            <div class="f penuh @error('status') f-err @enderror">
-                <label for="status">Status</label>
-                <select id="status" name="status">
-                    <option value="dibuka" @selected(old('status', $beasiswa->status) === 'dibuka')>Dibuka</option>
-                    <option value="ditutup" @selected(old('status', $beasiswa->status) === 'ditutup')>Ditutup</option>
-                </select>
-                @error('status') <div class="pesan">{{ $message }}</div> @enderror
-            </div>
+            @include('admin.beasiswa.partials.periods')
             <div class="f penuh @error('Deskripsi') f-err @enderror">
                 <label for="Deskripsi">Deskripsi</label>
                 <textarea id="Deskripsi" name="Deskripsi" rows="3" required>{{ old('Deskripsi', $beasiswa->Deskripsi) }}</textarea>
