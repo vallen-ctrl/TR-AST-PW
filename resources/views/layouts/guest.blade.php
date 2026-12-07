@@ -1,44 +1,47 @@
 <!DOCTYPE html>
 <html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
-    <head>
-        <meta charset="utf-8">
-        <meta name="viewport" content="width=device-width, initial-scale=1">
-        <meta name="csrf-token" content="{{ csrf_token() }}">
 
-        @php
-            $pageTitle = match (true) {
-                request()->routeIs('login') => 'Masuk',
-                request()->routeIs('register') => 'Daftar',
-                request()->routeIs('password.*') => 'Atur Ulang Password',
-                default => 'Beasiswa Impianmu',
-            };
-        @endphp
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="csrf-token" content="{{ csrf_token() }}">
 
-        <title>{{ $pageTitle }} — Edu.com</title>
+    @php
+    $pageTitle = match (true) {
+    request()->routeIs('login') => 'Masuk',
+    request()->routeIs('register') => 'Daftar',
+    request()->routeIs('password.*') => 'Atur Ulang Password',
+    default => 'Beasiswa Impianmu',
+    };
+    @endphp
 
-        <!-- Fonts -->
-        <link rel="preconnect" href="https://fonts.bunny.net">
-        <link href="https://fonts.bunny.net/css?family=baloo-2:400,600,700,800|patrick-hand:400" rel="stylesheet" />
+    <title>{{ $pageTitle }} — Edu.com</title>
 
-        <!-- Scripts -->
-        @vite(['resources/css/app.css', 'resources/js/app.js'])
-    </head>
-    <body class="neo-dots flex min-h-screen w-full flex-col font-hand text-black antialiased">
-        {{-- Header --}}
-        <x-site-header />
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.bunny.net">
+    <link href="https://fonts.bunny.net/css?family=baloo-2:400,600,700,800|patrick-hand:400" rel="stylesheet" />
 
-        <div class="mx-auto flex w-full max-w-6xl flex-1 flex-col px-4 py-6 sm:px-6 sm:py-10">
-            {{-- Konten --}}
-            <main class="flex flex-1 items-center justify-center py-8 sm:py-12">
-                <div class="grid w-full max-w-4xl overflow-hidden rounded-[32px] border-[3px] border-black bg-neo-cream shadow-[10px_10px_0_0_#000] lg:grid-cols-[1.05fr_1fr]">
+    <!-- Scripts -->
+    @vite(['resources/css/app.css', 'resources/js/app.js'])
+</head>
 
-                    {{-- Panel kiri (dekoratif) --}}
-                    <aside class="relative hidden flex-col justify-between gap-10 overflow-hidden border-r-[3px] border-black bg-[#8A2BE2] p-8 text-white lg:flex">
-                        <span class="pointer-events-none absolute -right-10 -top-10 h-36 w-36 rounded-full border-[3px] border-black bg-[#B8FF00]"></span>
-                        <span class="pointer-events-none absolute -bottom-8 -left-8 h-28 w-28 rounded-full border-[3px] border-black bg-[#F7941D]"></span>
-                        <span class="pointer-events-none absolute bottom-24 right-8 h-10 w-10 rotate-12 rounded-lg border-[3px] border-black bg-white"></span>
+<body class="neo-dots flex min-h-screen w-full flex-col font-hand text-black antialiased">
+    {{-- Header --}}
+    <x-site-header />
 
-                        <div class="relative">
+    <div class="mx-auto flex w-full max-w-6xl flex-1 flex-col px-4 py-6 sm:px-6 sm:py-10">
+        {{-- Konten --}}
+        <main class="flex flex-1 items-center justify-center py-8 sm:py-12">
+            <div class="grid w-full max-w-4xl overflow-hidden rounded-[32px] border-[3px] border-black bg-neo-cream shadow-[10px_10px_0_0_#000] lg:grid-cols-[1.05fr_1fr]">
+
+                {{-- Panel kiri (dekoratif) --}}
+                <aside class="relative hidden flex-col justify-between gap-10 overflow-hidden border-r-[3px] border-black bg-[#8A2BE2] p-8 text-white lg:flex">
+                    <span class="pointer-events-none absolute -right-10 -top-10 h-36 w-36 rounded-full border-[3px] border-black bg-[#B8FF00]"></span>
+                    <span class="pointer-events-none absolute -bottom-8 -left-8 h-28 w-28 rounded-full border-[3px] border-black bg-[#F7941D]"></span>
+                    <span class="pointer-events-none absolute bottom-24 right-8 h-10 w-10 rotate-12 rounded-lg border-[3px] border-black bg-white"></span>
+
+                    <div class="relative flex h-full items-center">
+                        <div>
                             <span class="neo-badge bg-[#B8FF00] text-black">Beasiswa 2026</span>
                             <h1 class="mt-5 font-display text-[2.6rem] font-extrabold leading-[1.05]">
                                 Satu akun,<br>
@@ -48,35 +51,24 @@
                                 Temukan, bandingkan, dan ajukan beasiswa favoritmu tanpa ribet.
                             </p>
                         </div>
+                    </div>
+                </aside>
 
-                        <ul class="relative space-y-3">
-                            @foreach ([
-                                'Rekomendasi sesuai profilmu',
-                                'Pantau status pengajuan real-time',
-                                'Pengingat deadline otomatis',
-                            ] as $benefit)
-                                <li class="flex items-center gap-3 rounded-xl border-2 border-black bg-white px-3 py-2 text-black shadow-[3px_3px_0_0_#000]">
-                                    <span class="grid h-6 w-6 shrink-0 place-items-center rounded-md border-2 border-black bg-[#B8FF00] font-display text-sm font-extrabold">✓</span>
-                                    <span class="font-hand text-base">{{ $benefit }}</span>
-                                </li>
-                            @endforeach
-                        </ul>
-                    </aside>
+                {{-- Panel form --}}
+                <section class="p-6 sm:p-10">
 
-                    {{-- Panel form --}}
-                    <section class="p-6 sm:p-10">
+                    {{ $slot }}
+                </section>
+            </div>
+        </main>
 
-                        {{ $slot }}
-                    </section>
-                </div>
-            </main>
+        {{-- Footer --}}
+        <footer class="pt-2 text-center">
+            <p class="mx-auto inline-block rounded-full border-2 border-black bg-white/85 px-4 py-1 font-hand text-sm text-black/70">
+                ©2026 Edu.com — Semangat cari beasiswa, gaya neo-brutalism.
+            </p>
+        </footer>
+    </div>
+</body>
 
-            {{-- Footer --}}
-            <footer class="pt-2 text-center">
-                <p class="mx-auto inline-block rounded-full border-2 border-black bg-white/85 px-4 py-1 font-hand text-sm text-black/70">
-                    ©2026 Edu.com — Semangat cari beasiswa, gaya neo-brutalism.
-                </p>
-            </footer>
-        </div>
-    </body>
 </html>
