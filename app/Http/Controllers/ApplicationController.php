@@ -25,6 +25,28 @@ class ApplicationController extends Controller
         ]);
     }
 
+public function download(Request $request, Memiliki $pengajuan)
+{
+    $user = $request->user();
+
+    abort_unless(
+        $user->role === 'admin' || $pengajuan->id_user === $user->id,
+        403
+    );
+
+    $path = $pengajuan->UploadFilePath;
+
+    abort_unless(
+        $path && Storage::disk('local')->exists($path),
+        404,
+        'Berkas tidak ditemukan.'
+    );
+
+    return Storage::disk('local')->download(
+        $path,
+        $pengajuan->NamaFile ?: basename($path)
+    );
+}
     public function create(Request $request, Beasiswa $beasiswa)
     {
         $period = $beasiswa->currentPeriod();

@@ -154,6 +154,7 @@ tbody tr:hover td{background:rgba(184,255,0,.18)}
           <th>Beasiswa</th>
           <th>IPK</th>
           <th>Tanggal</th>
+          <th>Berkas</th>
           <th>Status</th>
           <th class="kanan">Tindakan</th>
         </tr>
@@ -171,6 +172,13 @@ tbody tr:hover td{background:rgba(184,255,0,.18)}
           </td>
           <td>{{ $p->ipk !== null ? number_format($p->ipk, 2) : '-' }}</td>
           <td class="nw">{{ $p->TanggalDaftar?->format('d M Y') ?? '-' }}</td>
+          <td class="nw">
+            @if ($p->UploadFilePath)
+              <a href="{{ route('applications.download', $p) }}" class="btn btn-lime btn-kecil" title="{{ $p->NamaFile }}">Unduh</a>
+            @else
+              <span class="selesai">-</span>
+            @endif
+          </td>
           <td>
             <span class="st {{ ['menunggu' => 'st-pending', 'diterima' => 'st-setuju', 'ditolak' => 'st-tolak'][$p->StatusDiterima] ?? '' }}">
               {{ ucfirst($p->StatusDiterima) }}
@@ -200,7 +208,7 @@ tbody tr:hover td{background:rgba(184,255,0,.18)}
         </tr>
       @empty
         <tr>
-          <td colspan="6" class="kosong">Belum ada pengajuan. Pengajuan baru akan muncul di sini.</td>
+          <td colspan="7" class="kosong">Belum ada pengajuan. Pengajuan baru akan muncul di sini.</td>
         </tr>
       @endforelse
       </tbody>

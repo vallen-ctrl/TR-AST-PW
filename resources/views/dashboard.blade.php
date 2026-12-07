@@ -92,9 +92,10 @@
                             @endif
                             <span class="neo-chip bg-white">{{ $application->beasiswa?->Jenjang ?? '-' }}</span>
                             <span class="neo-chip bg-white">{{ $application->beasiswa?->Lokasi ?? '-' }}</span>
-                            <span class="neo-chip bg-[#9ED8FF]">
-                                Berkas: {{ $application->NamaFile }}
-                            </span>
+                            <a href="{{ route('applications.download', $application) }}"
+                               class="neo-chip bg-[#9ED8FF] hover:bg-[#B8FF00]">
+                                Unduh berkas: {{ $application->NamaFile }}
+                            </a>
                         </div>
                     </article>
                 @endforeach

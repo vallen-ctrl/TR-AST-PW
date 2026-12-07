@@ -29,6 +29,10 @@ Route::middleware('auth')->group(function () {
     Route::post('/beasiswa/{beasiswa}/ajukan', [ApplicationController::class, 'store'])
         ->name('applications.store');
 
+    // Unduh berkas pengajuan (hanya admin atau pemilik pengajuan)
+    Route::get('/pengajuan/{pengajuan}/berkas', [ApplicationController::class, 'download'])
+        ->name('applications.download');
+
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
     Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
     Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');

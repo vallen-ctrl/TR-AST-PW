@@ -94,24 +94,15 @@ $navBase = 'font-hand text-lg transition focus:outline-none focus-visible:ring-4
                     <x-dropdown-link :href="route('profile.edit')">Profil saya</x-dropdown-link>
                     <x-dropdown-link :href="route('dashboard')">Status pengajuan</x-dropdown-link>
 
-                    <!-- <form method="POST" action="{{ route('logout') }}" class="mt-1 border-t-2 border-black/10 pt-1">
+                    <form method="POST" action="{{ route('logout') }}" class="mt-1 border-t-2 border-black/10 pt-1">
                         @csrf
                         <x-dropdown-link :href="route('logout')"
                             onclick="event.preventDefault(); this.closest('form').submit();">
                             Keluar
                         </x-dropdown-link>
-                    </form> -->
+                    </form>
                 </x-slot>
             </x-dropdown>
-
-            {{-- Tombol Keluar (desktop) --}}
-            <form method="POST" action="{{ route('logout') }}" class="hidden sm:block">
-                @csrf
-                <button type="submit"
-                    class="rounded-xl border-[3px] border-black bg-[#FF8A80] px-3 py-1.5 font-hand text-base shadow-[3px_3px_0_0_#000] transition hover:-translate-y-0.5 hover:bg-[#B8FF00] focus:outline-none focus-visible:ring-4 focus-visible:ring-black/30">
-                    Keluar
-                </button>
-            </form>
             @else
             <div class="hidden items-center gap-2 sm:flex">
                 @if (Route::has('login'))
